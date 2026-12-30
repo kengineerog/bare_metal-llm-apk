@@ -62,17 +62,31 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
+      - name: Configure the preinstalled Android SDK
         if: steps.check.outputs.build == 'true'
-        uses: android-actions/setup-android@v3
+        shell: bash
+        run: |
+          set -euo pipefail
+          : "${ANDROID_HOME:?GitHub runner did not provide ANDROID_HOME}"
+          sdkmanager_path="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager -print | sort -V | tail -n 1)"
+          if [[ -z "$sdkmanager_path" ]]; then
+            echo "::error::Android SDK command-line tools (sdkmanager) were not found."
+            exit 1
+          fi
+          echo "$(dirname "$sdkmanager_path")" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "Using SDK manager: $sdkmanager_path"
+          "$sdkmanager_path" --version
 
       - name: Install Android SDK and NDK packages
         if: steps.check.outputs.build == 'true'
         shell: bash
         run: |
           set -euo pipefail
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager --install \
+          sdkmanager_path="$(command -v sdkmanager)"
+          "$sdkmanager_path" --licenses < <(yes)
+          "$sdkmanager_path" --install \
             "platforms;android-36" \
             "build-tools;36.0.0" \
             "ndk;28.2.13676358"
