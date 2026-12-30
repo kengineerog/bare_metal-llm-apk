@@ -1,5 +1,7 @@
 # bare_metal-llm-apk
 
+![APK automation](https://github.com/kengineerog/bare_metal-llm-apk/actions/workflows/update-apk.yml/badge.svg)
+
 Unofficial community-built Android APKs for [quanliew28/baremetal.llm](https://github.com/quanliew28/baremetal.llm).
 
 This repository does not fork or modify the upstream application source. GitHub Actions checks the upstream `VERSION` file on the `main` branch every six hours. When that version has not been published here yet, it builds the ARM64 Android app from the exact upstream commit and publishes the APK as a GitHub prerelease/release.
